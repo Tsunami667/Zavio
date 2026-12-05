@@ -446,6 +446,11 @@ function generate(r,skip){
     r.nextIndex++;
   }
 }
+function ruleEndDate(r){
+  var e=r.end||'';
+  if(r.count){var d=occ(r,firstValidIndex(r)+r.count-1);if(!e||d<e)e=d;}
+  return e;
+}
 function ensureAll(){db.rules.forEach(generate);}
 var FREQS=[['d','Chaque jour'],['w','Chaque semaine'],['w2','Toutes les 2 semaines'],['w4','Toutes les 4 semaines'],['m','Chaque mois'],['m2','Tous les 2 mois'],['m3','Tous les 3 mois (trimestre)'],['m6','Tous les 6 mois (semestre)'],['y','Chaque année'],['y2','Tous les 2 ans']];
 function FV(){var e=$('fFreq');return e?e.value.charAt(0):'';}
@@ -1190,6 +1195,9 @@ function renderRules(){
     if(so==='alpha')return cmp(nmOf(a),nmOf(b));
     if(so==='cat')return cmp(catOf(a),catOf(b))||cmp(nmOf(a),nmOf(b));
     if(so==='amount')return Math.abs(avOf(b))-Math.abs(avOf(a));
+    if(so==='end'||so==='endlate'){var ea=ruleEndDate(a),eb=ruleEndDate(b);
+      if(!ea&&!eb)return cmp(nmOf(a),nmOf(b));if(!ea)return 1;if(!eb)return -1;
+      return (so==='end'?cmp(ea,eb):cmp(eb,ea))||cmp(nmOf(a),nmOf(b));}
     var ta=a.toAccId?1:avOf(a)>0?0:2,tb=b.toAccId?1:avOf(b)>0?0:2;
     return ta-tb||cmp(nmOf(a),nmOf(b));
   });
@@ -1201,7 +1209,7 @@ function renderRules(){
     h+='<div class="row" data-rule="'+r.id+'">'+(r.toAccId?trIcon():iconHtml(r.catId))+'<div class="mid"><div class="t">'+esc(ttl)+'</div><div class="s">'+esc(freqLabel(r))+(r.count?' · '+(ruleRemaining(r)>0?ruleRemaining(r)+' restante'+(ruleRemaining(r)>1?'s':'')+' sur '+r.count:'terminée ('+r.count+')'):'')+(r.end?' · jusqu\'au '+esc(shortDate(r.end)):'')+'</div></div><div class="right"><div class="amt '+(av>0?'pos':'')+'">'+(r.est?'~ ':'')+fmt(av)+'</div></div></div>';
   });
   if(!rs.length)h='<div class="empty">Aucune opération récurrente.<br>Appuie sur + pour planifier un loyer, un abonnement, un salaire…</div>';
-  else h='<div class="catbar" style="align-items:center"><span style="font-size:13px;color:var(--muted);font-weight:600">Trier par</span><select id="recSort" style="border:0;background:var(--accentSoft);color:var(--accent);font-weight:700;font-size:13px;padding:8px 12px;border-radius:999px;font-family:inherit"><option value="type">Revenus puis dépenses</option><option value="cat">Catégorie</option><option value="alpha">Ordre alphabétique</option><option value="amount">Montant</option><option value="none">Ordre de création</option></select></div><div class="grp">'+h+'</div>';
+  else h='<div class="catbar" style="align-items:center"><span style="font-size:13px;color:var(--muted);font-weight:600">Trier par</span><select id="recSort" style="border:0;background:var(--accentSoft);color:var(--accent);font-weight:700;font-size:13px;padding:8px 12px;border-radius:999px;font-family:inherit"><option value="type">Revenus puis dépenses</option><option value="cat">Catégorie</option><option value="alpha">Ordre alphabétique</option><option value="amount">Montant</option><option value="end">Fin la plus proche</option><option value="endlate">Fin la plus lointaine</option><option value="none">Ordre de création</option></select></div><div class="grp">'+h+'</div>';
   $('content').innerHTML=h;
   if($('recSort')){$('recSort').value=so;$('recSort').onchange=function(){db.settings.recSort=this.value;save();renderRules();};}
 }
