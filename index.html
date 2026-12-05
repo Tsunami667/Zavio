@@ -426,7 +426,7 @@ function ruleRemaining(r){
   return r.count-passed;
 }
 function firstIndexFrom(r,date){var n=0;while(n<5000&&occ(r,n)<date)n++;return n;}
-function generate(r){
+function generate(r,skip){
   var horizon=addMonths(todayStr(),12),guard=0;
   var lim=r.count?firstValidIndex(r)+r.count:Infinity;
   while(guard++<5000){
@@ -435,6 +435,7 @@ function generate(r){
     var d=occ(r,r.nextIndex);
     if(r.end&&d>r.end)break;
     if(d>horizon)break;
+    if(skip&&skip[d]){r.nextIndex++;continue;}
     if(r.toAccId){
       var tid=uid();
       db.txs.push({id:uid(),date:d,title:'Virement',note:r.note,amount:r.amount,catId:'',checked:false,ruleId:r.id,accId:r.accId,transferId:tid,peerAcc:r.toAccId,est:!!r.est});
@@ -844,14 +845,29 @@ function deleteTxFlow(tx){
     undoToast(tx.transferId?'Virement supprimé':'Opération supprimée',function(){gone.forEach(function(g){db.txs.push(g);});save();render(true);});
   }
 }
+function ruleSig(r){return [r.start,r.freq,r.interval,r.pattern,JSON.stringify(r.wk||''),r.count,r.end,r.toAccId||''].join('|');}
 function saveRule(r,f,start){
-  var t=todayStr();
-  db.txs=db.txs.filter(function(x){return !(x.ruleId===r.id&&x.date>=t);});
+  var t=todayStr(),sig0=ruleSig(r);
+  var rp=readRep();
   r.title=f.title;r.note=f.note;r.amount=f.amount;r.catId=f.catId;r.start=start;r.est=!!f.est;
-  var rp=readRep();r.pattern=rp.pattern;r.wk=rp.wk;r.count=rp.count;
+  r.pattern=rp.pattern;r.wk=rp.wk;r.count=rp.count;
   r.freq=FV();r.interval=Math.max(1,parseInt($('fInt').value,10)||1);r.end=$('fEnd').value||'';
-  r.nextIndex=firstIndexFrom(r,t);
-  generate(r);finish();
+  var mine=db.txs.filter(function(x){return x.ruleId===r.id;});
+  // opérations déjà pointées : on garde date et montant réels, on met à jour titre, note, catégorie
+  mine.forEach(function(x){if(x.checked&&!x.transferId){x.title=r.title;x.note=r.note;x.catId=r.catId;}});
+  if(ruleSig(r)===sig0){
+    // même calendrier : on met à jour aussi les échéances passées non pointées
+    mine.forEach(function(x){if(!x.checked&&x.date<t){x.note=r.note;if(!x.transferId){x.title=r.title;x.catId=r.catId;x.amount=r.amount;}else{x.amount=(x.accId===r.accId?r.amount:-r.amount);}x.est=!!r.est;}});
+    db.txs=db.txs.filter(function(x){return !(x.ruleId===r.id&&x.date>=t&&!x.checked);});
+    r.nextIndex=firstIndexFrom(r,t);
+    generate(r);finish();return;
+  }
+  // calendrier modifié : on refait toutes les échéances non pointées
+  var skip={};
+  db.txs.forEach(function(x){if(x.ruleId===r.id&&x.checked)skip[x.date]=1;});
+  db.txs=db.txs.filter(function(x){return !(x.ruleId===r.id&&!x.checked);});
+  r.nextIndex=0;
+  generate(r,skip);finish();
 }
 function deleteRule(r){
   var t=todayStr();
@@ -1045,7 +1061,9 @@ function catSheet(c,presetParent){
     if(isNew){
       db.cats.push({id:uid(),name:n,icon:ic,color:col,type:tp,parentId:pid2});
     }else{
+      var oldN=c.name;
       c.name=n;c.icon=ic;c.color=col;c.type=tp;c.parentId=pid2;
+      if(oldN!==n){db.txs.forEach(function(x){if(x.catId===c.id&&x.title===oldN)x.title=n;});db.rules.forEach(function(x){if(x.catId===c.id&&x.title===oldN)x.title=n;});}
       db.cats.forEach(function(x){if(x.parentId===c.id){x.type=c.type;x.color=c.color;}});
     }
     if(p2&&db.settings.collapsed)delete db.settings.collapsed[p2.id];
