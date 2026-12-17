@@ -1457,7 +1457,8 @@ function assetPh(k){
   var P={immo:'Ex. Résidence principale, studio locatif, garage',auto:'Ex. Voiture, moto, scooter',montre:'Ex. Montre, bague, collier',livret:'Ex. Livret A, LDDS, PEL',bourse:'Ex. PEA, compte-titres, ETF World',av:'Ex. Assurance-vie, contrat multisupport',crypto:'Ex. Bitcoin, Ethereum',metaux:'Ex. Pièces d\'or, lingot',placement:'Ex. SCPI, parts de société',autre:'Ex. Œuvre d\'art, collection, mobilier'};
   return P[k]||'Nom du bien';
 }
-function noBuy(k){return k==='livret'||k==='av';}
+function noBuy(k){return false;}
+function finK(k){return k==='livret'||k==='av'||k==='bourse'||k==='placement'||k==='crypto';}
 function noContrib(k){return k==='immo'||k==='auto'||k==='montre';}
 function contribTxt(a){
   return +a.contrib>0?'+'+money(a.contrib)+(a.contribFreq==='y'?' / an':' / mois'):'';}
@@ -1540,7 +1541,7 @@ function renderPat(){
         parts.push('Crédit restant '+money(rem));parts.push('net '+money(r2(a.value-rem)));
       }else if(+a.buy>0){
         var g=r2(a.value-a.buy);
-        parts.push((g>0?'+':'')+money(g)+' ('+(g>0?'+':'')+pctTxt(g/a.buy*100)+' %) depuis l\'achat');
+        parts.push((g>0?'+':'')+money(g)+' ('+(g>0?'+':'')+pctTxt(g/a.buy*100)+' %) depuis '+(finK(a.kind)?'le départ':'l\'achat'));
       }else parts.push(k[2]);
       if(+a.contrib>0)parts.push(contribTxt(a));
       h+='<div class="row" data-asset="'+a.id+'"><div class="ico" style="background:#8e8e992e">'+k[1]+'</div><div class="mid"><div class="t">'+esc(a.name)+'</div><div class="s">'+esc(parts.join(' · '))+'</div></div><div class="right"><div class="amt">'+esc(money(a.value))+'</div></div>'+(so==='manual'?'<div class="mvb"><button type="button" data-mv="-1" data-id="'+a.id+'" aria-label="Monter">▲</button><button type="button" data-mv="1" data-id="'+a.id+'" aria-label="Descendre">▼</button></div>':'')+'</div>';
@@ -1578,8 +1579,8 @@ function assetSheet(a){
   h+='<div class="note">Projection seulement. « % » par an, ou « '+esc(cur())+' » retirés/ajoutés une fois par an. −/+ pour une perte. Le seuil ou la date arrête l\'évolution.</div>';
   h+='<div id="pConBox" style="display:'+(noContrib(a?a.kind:'immo')?'none':'block')+'"><div id="pConAmt"><label>Versements prévus (facultatif)</label><div class="two"><input id="pCon" inputmode="decimal" value="'+numIn(a&&a.contrib)+'" placeholder="Ex. 100"><select id="pConF"><option value="m"'+(a&&a.contribFreq==='y'?'':' selected')+'>par mois</option><option value="y"'+(a&&a.contribFreq==='y'?' selected':'')+'>par an</option></select></div></div>';
   h+='<div class="note">Somme ajoutée au bien chaque mois ou chaque année dans la projection (elle n\'est pas retirée de tes comptes : le patrimoine est indépendant du budget).</div></div>';
-  h+='<div id="pBuyBox" style="display:'+(noBuy(a?a.kind:'immo')?'none':'block')+'"><div class="two"><div><label>Prix d\'achat</label><input id="pBuy" inputmode="decimal" value="'+numIn(a&&a.buy)+'" placeholder="0,00"></div>';
-  h+='<div><label>Date d\'achat</label><input type="date" id="pBuyD" value="'+esc(a&&a.buyDate||'')+'"></div></div></div>';
+  h+='<div id="pBuyBox" style="display:'+(noBuy(a?a.kind:'immo')?'none':'block')+'"><div class="two"><div><label id="pBuyL">'+(finK(a?a.kind:'immo')?'Total investi':'Prix d\'achat')+'</label><input id="pBuy" inputmode="decimal" value="'+numIn(a&&a.buy)+'" placeholder="0,00"></div>';
+  h+='<div><label id="pBuyDL">'+(finK(a?a.kind:'immo')?'Date du 1er versement':'Date d\'achat')+'</label><input type="date" id="pBuyD" value="'+esc(a&&a.buyDate||'')+'"></div></div></div>';
   if(!isNew){
     var hs=(a.hist||[]).slice().sort(function(x,y){return x.d<y.d?1:-1;}).slice(0,8);
     if(hs.length>1){
@@ -1598,7 +1599,7 @@ function assetSheet(a){
   $('pCancel').onclick=closeSheet;
   (function(){var sr=$('pGrow').parentNode;sr.insertBefore($('gSeg'),sr.firstChild);})();
   $('gSeg').onclick=function(e){var b=e.target.closest('button');if(!b)return;Array.prototype.forEach.call($('gSeg').children,function(x){x.classList.toggle('on',x===b);});};
-  $('pKind').onchange=function(){$('pNewK').style.display=this.value==='__new'?'block':'none';$('pConBox').style.display=noContrib(this.value)?'none':'block';$('pBuyBox').style.display=noBuy(this.value)?'none':'block';$('pName').placeholder=assetPh(this.value);};
+  $('pKind').onchange=function(){$('pNewK').style.display=this.value==='__new'?'block':'none';$('pConBox').style.display=noContrib(this.value)?'none':'block';$('pBuyBox').style.display=noBuy(this.value)?'none':'block';$('pBuyL').textContent=finK(this.value)?'Total investi':'Prix d\'achat';$('pBuyDL').textContent=finK(this.value)?'Date du 1er versement':'Date d\'achat';$('pName').placeholder=assetPh(this.value);};
   if($('pLoan'))$('pLoan').onclick=function(){loanSheet(null,a.id);};
   $('pSave').onclick=function(){
     var n=$('pName').value.trim();if(!n){toast('Donne un nom au bien');return;}
