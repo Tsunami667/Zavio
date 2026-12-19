@@ -1234,7 +1234,6 @@ function renderSettings(){
   h+='<input id="sAlertTh" inputmode="decimal" value="'+String(alertTh()).replace('.',',')+'" style="'+FLD+';margin-top:4px">';
   h+='<button class="btn" id="sSave">Enregistrer</button>';
   h+='<div class="note" style="margin-top:18px"><b>Astuce.</b> Dans la liste, glisse une opération vers la gauche pour la dupliquer ou la supprimer, vers la droite pour la pointer. Un appui long sélectionne plusieurs opérations pour les pointer, changer leur catégorie ou les supprimer.</div>';
-  h+='<button class="btn sec" id="sShare" style="margin-top:22px">📤 Partager Zavio</button>';
   h+='<div class="note" style="margin-top:22px"><b>Sauvegarde.</b> Les données restent sur cet appareil, dans ce navigateur. Copie-les régulièrement pour les garder en sécurité ou les transférer.</div>';
   h+='<div class="note" style="margin-top:8px">Dernière sauvegarde : <b>'+esc(backupWhen())+'</b></div>';
   h+='<label style="display:block;font-size:13px;color:var(--muted);margin-top:12px">Rappel de sauvegarde</label>';
@@ -1245,6 +1244,7 @@ function renderSettings(){
   h+='<button class="btn sec" id="sExp">Afficher la sauvegarde</button>';
   h+='<button class="btn sec" id="sImp">Restaurer une sauvegarde</button>';
   h+='<button class="btn del" id="sReset">Tout effacer</button>';
+  h+='<button class="btn sec" id="sShare">📤 Partager Zavio</button>';
   h+='</div>';
   $('content').innerHTML=h;
 }
