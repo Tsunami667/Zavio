@@ -185,6 +185,11 @@ nav button{position:relative}
 .sortw{font-weight:600;font-size:12px;color:var(--muted)}
 .sortw select{border:0;background:var(--accentSoft);color:var(--accent);font-weight:700;font-size:13px;padding:6px 10px;border-radius:999px;font-family:inherit;margin-left:4px}
 .btn.slim{padding:10px;font-size:14px;margin:0 0 10px}
+.infob{border:0;background:var(--accentSoft);color:var(--accent);width:28px;height:28px;border-radius:50%;font-size:15px;font-weight:700;cursor:pointer;padding:0;font-family:inherit}
+.pproj{padding:14px 16px 6px}.pproj svg{width:100%;height:84px;display:block}
+.pdots{position:relative;height:30px;margin:0 8px 4px}.pdots span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--muted);top:0;text-align:center;white-space:nowrap}.pdots span:first-child{transform:translateX(-30%)}.pdots span:last-child{transform:translateX(-85%)}
+.pdots i{display:block;width:9px;height:9px;border-radius:50%;background:var(--accent);margin:0 auto 4px;box-shadow:0 0 0 3px var(--card)}.pdots span:first-child i{margin-left:30%}.pdots span:last-child i{margin-left:auto;margin-right:15%}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:15px}.prow .pm{color:var(--muted);font-size:13px}.prow .pr{text-align:right}.prow small{margin-left:8px;font-weight:700;font-size:12px}.prow small.pos{color:var(--pos)}.prow small.neg{color:var(--danger)}
 .pempty{font-size:13px;color:var(--muted);line-height:1.5;padding:2px 6px 6px}
 .row.lsub{padding-left:30px}
 .row.lsub .ico{width:24px;height:24px;font-size:14px;color:var(--muted);border-radius:8px}
@@ -1483,14 +1488,27 @@ function projectNet(D){
   return r2(as-debt);
 }
 function patProjection(t,T){
-  var h='<div class="phead">Projection</div><div class="grp">';
+  var yrs=[0,1,2,3,4,5],vals=yrs.map(function(n){return n===0?T.net:projectNet(addMonths(t,12*n));});
+  var W=300,H=84,pad=8,mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),rg=(mx-mn)||1;
+  var X=function(n){return pad+(W-2*pad)*n/5;},Y=function(v){return H-12-(H-24)*(v-mn)/rg;};
+  var d='M'+X(0).toFixed(1)+' '+Y(vals[0]).toFixed(1);
+  for(var k=1;k<yrs.length;k++){var x0=X(k-1),x1=X(k),cx=(x0+x1)/2;d+=' C'+cx.toFixed(1)+' '+Y(vals[k-1]).toFixed(1)+' '+cx.toFixed(1)+' '+Y(vals[k]).toFixed(1)+' '+x1.toFixed(1)+' '+Y(vals[k]).toFixed(1);}
+  var area=d+' L'+X(5).toFixed(1)+' '+H+' L'+X(0).toFixed(1)+' '+H+'Z';
+  var h='<div class="phead sech"><span>Projection</span><button type="button" class="infob" id="pProjInfo" aria-label="Comment c\'est calculé">ⓘ</button></div><div class="grp pproj">';
+  h+='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".25"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs><path d="'+area+'" fill="url(#pg)"/><path d="'+d+'" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+  h+='<div class="pdots">';
+  [0,1,3,5].forEach(function(n){h+='<span style="left:'+(X(n)/W*100).toFixed(2)+'%"><i></i>'+(n===0?'Auj.':n+(n>1?' ans':' an'))+'</span>';});
+  h+='</div>';
   [1,3,5].forEach(function(n){
-    var D=addMonths(t,12*n),p=projectNet(D);
-    var dl=r2(p-T.net),pc=T.net>0?(dl>0?'+':'')+pctTxt(dl/T.net*100)+' %':'';
-    h+='<div class="row"><div class="ico" style="background:#8e8e992e">🔮</div><div class="mid"><div class="t">Dans '+n+' an'+(n>1?'s':'')+' · '+esc(monthYear(D))+'</div><div class="s">'+esc(signed(dl)+' '+cur()+' par rapport à aujourd\'hui')+'</div>'+'</div><div class="right" style="flex-direction:column;align-items:flex-end;gap:1px"><div class="amt'+(p<0?' neg':'')+'">'+esc(money(p))+'</div>'+(pc?'<div class="pctv'+(dl>0?' pos':dl<0?' neg':'')+'">'+esc(pc)+'</div>':'')+'</div></div>';
+    var D=addMonths(t,12*n),pv=vals[n],dl=r2(pv-T.net),pc=T.net>0?(dl>0?'+':'')+pctTxt(dl/T.net*100)+' %':'';
+    h+='<div class="prow"><div>Dans '+n+' an'+(n>1?'s':'')+' <span class="pm">· '+esc(monthYear(D))+'</span></div><div class="pr"><b>'+esc(money(pv))+'</b>'+(pc?'<small class="'+(dl<0?'neg':'pos')+'">'+pc+'</small>':'')+'</div></div>';
   });
-  h+='</div><div class="pempty">Estimation indépendante de ton budget : seuls comptent tes biens (valeur actuelle, évolution annuelle, versements prévus) et tes crédits (solde, taux, mensualité). Les comptes bancaires ne sont pas inclus.</div>';
+  h+='</div>';
   return h;
+}
+function projInfoSheet(){
+  openSheet('<h2>Comment la projection est calculée</h2><div class="note" style="margin-top:0">Estimation indépendante de ton budget : seuls comptent tes biens (valeur actuelle, évolution annuelle, versements prévus) et tes crédits (solde, taux, mensualité). Les comptes bancaires ne sont pas inclus.</div><button class="btn sec" id="piClose">Fermer</button>');
+  $('piClose').onclick=closeSheet;
 }
 function histSheet(){
   var snaps=db.nets.slice().sort(function(a,b){return a.d<b.d?1:-1;});
@@ -1754,6 +1772,7 @@ $('content').onclick=function(e){
   }
   var b=e.target.closest('button');if(!b)return;
   if(b.id==='pQuick'||b.id==='pQuick2'){quickSheet();return;}
+  if(b.id==='pProjInfo'){projInfoSheet();return;}
   if(b.hasAttribute('data-color')){db.settings.color=b.getAttribute('data-color');save();applyTheme();render(true);toast('Couleur modifiée');return;}
   if(b.id==='sCsv'){
     var csv=buildCsv();
