@@ -181,6 +181,10 @@ nav button{position:relative}
 .pnet .pline.indent{padding-left:14px;color:var(--muted)}
 .pnet .pline.sum{border-top:1.5px solid var(--line)}
 .phead{font-size:13px;font-weight:700;color:var(--muted);margin:16px 6px 7px}
+.phead.sech{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sortw{font-weight:600;font-size:12px;color:var(--muted)}
+.sortw select{border:0;background:var(--accentSoft);color:var(--accent);font-weight:700;font-size:13px;padding:6px 10px;border-radius:999px;font-family:inherit;margin-left:4px}
+.btn.slim{padding:10px;font-size:14px;margin:0 0 10px}
 .pempty{font-size:13px;color:var(--muted);line-height:1.5;padding:2px 6px 6px}
 .row.lsub{padding-left:30px}
 .row.lsub .ico{width:24px;height:24px;font-size:14px;color:var(--muted);border-radius:8px}
@@ -1529,7 +1533,6 @@ function renderPat(){
   h+='</div>';
   if(valCount()){
     if(valDue())h+='<div class="warnbox" style="margin-top:10px"><div>🔔 <b>Pense à mettre à jour tes valeurs.</b><br>Dernière mise à jour : '+esc(agoTxt(valRef()))+'.</div><button class="btn" id="pQuick2">Mettre à jour maintenant</button></div>';
-    else h+='<button class="btn sec" id="pQuick" style="margin-top:10px">↻ Mettre à jour mes valeurs</button>';
   }
   function loanRow(l,sub){
     var rem=loanRemaining(l,t);
@@ -1537,11 +1540,11 @@ function renderPat(){
     var txt=(+l.monthly>0?'Mensualité '+money(l.monthly)+(+l.rate>0?' · '+pctTxt(+l.rate)+' %':'')+' · solde estimé':'Solde restant')+(l.balanceDate?' · saisi le '+parse(l.balanceDate).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'');
     return '<div class="row'+(sub?' lsub':'')+'" data-loan="'+l.id+'"><div class="ico" style="background:#8e8e992e">'+(sub?'↳':'🏦')+'</div><div class="mid"><div class="t">'+esc(l.name)+(as?' <span class="rec">'+esc(as.name)+'</span>':'')+'</div><div class="s">'+esc(txt)+'</div></div><div class="right"><div class="amt'+(rem>0?' neg':'')+'">'+esc(money(rem))+'</div></div></div>';
   }
-  h+='<div class="phead">Biens</div>';
+  h+='<div class="phead sech"><span>Biens</span>'+(db.assets.length?'<span class="sortw">Trier par <select id="assetSort"><option value="value">Valeur</option><option value="kind">Type</option><option value="alpha">A → Z</option><option value="manual">Mon ordre</option></select></span>':'')+'</div>';
+  if(db.assets.length&&valCount()&&!valDue())h+='<button class="btn sec slim" id="pQuick">↻ Mettre à jour mes valeurs</button>';
   if(!db.assets.length)h+='<div class="pempty">Aucun bien pour l\'instant. Appuie sur + pour ajouter une maison, une voiture, une montre…</div>';
   else{
     var so=db.settings.assetSort||'value';
-    h+='<div class="catbar" style="align-items:center"><span style="font-size:13px;color:var(--muted);font-weight:600">Trier par</span><select id="assetSort" style="border:0;background:var(--accentSoft);color:var(--accent);font-weight:700;font-size:13px;padding:8px 12px;border-radius:999px;font-family:inherit"><option value="value">Valeur</option><option value="kind">Type de bien</option><option value="alpha">Ordre alphabétique</option><option value="manual">Mon ordre (flèches)</option></select></div>';
     h+='<div class="grp">';
     sortedAssets().forEach(function(a){
       var k=kindOf(a.kind),parts=[];
