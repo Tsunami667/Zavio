@@ -1120,7 +1120,8 @@ function matches(t){
   }
   if(view.q){
     var c=catById(t.catId);
-    var hay=norm(txTitle(t)+' '+(t.note||'')+' '+catLabel(c));
+    var am=Math.abs(+t.amount||0).toFixed(2),amc=am.replace('.',',');
+    var hay=norm(txTitle(t)+' '+(t.note||'')+' '+catLabel(c))+' '+am+' '+amc+(/\.00$/.test(am)?' '+am.slice(0,-3):'');
     var words=norm(view.q).split(/\s+/).filter(Boolean);
     for(var i=0;i<words.length;i++)if(hay.indexOf(words[i])<0)return false;
   }
