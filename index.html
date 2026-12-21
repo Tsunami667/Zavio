@@ -186,9 +186,11 @@ nav button{position:relative}
 .sortw select{border:0;background:var(--accentSoft);color:var(--accent);font-weight:700;font-size:13px;padding:6px 10px;border-radius:999px;font-family:inherit;margin-left:4px}
 .btn.slim{padding:10px;font-size:14px;margin:0 0 10px}
 .infob{border:0;background:var(--accentSoft);color:var(--accent);width:28px;height:28px;border-radius:50%;font-size:15px;font-weight:700;cursor:pointer;padding:0;font-family:inherit}
-.pproj{padding:14px 16px 6px}.pproj svg{width:100%;height:84px;display:block}
-.pdots{position:relative;height:30px;margin:0 8px 4px}.pdots span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--muted);top:0;text-align:center;white-space:nowrap}.pdots span:first-child{transform:translateX(-30%)}.pdots span:last-child{transform:translateX(-85%)}
-.pdots i{display:block;width:9px;height:9px;border-radius:50%;background:var(--accent);margin:0 auto 4px;box-shadow:0 0 0 3px var(--card)}.pdots span:first-child i{margin-left:30%}.pdots span:last-child i{margin-left:auto;margin-right:15%}
+.pproj{padding:14px 16px 6px}
+.pchart{position:relative;height:110px;margin-left:48px;margin-right:6px}.pchart svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.pyl{position:absolute;left:-48px;transform:translateY(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
+.pdot{position:absolute;width:11px;height:11px;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%);box-shadow:0 0 0 3px var(--card)}
+.pxl{position:relative;height:22px;margin:4px 6px 4px 48px}.pxl span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}.pxl span:first-child{transform:translateX(-20%)}.pxl span:last-child{transform:translateX(-80%)}
 .prow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:15px}.prow .pm{color:var(--muted);font-size:13px}.prow .pr{text-align:right}.prow small{margin-left:8px;font-weight:700;font-size:12px}.prow small.pos{color:var(--pos)}.prow small.neg{color:var(--danger)}
 .pempty{font-size:13px;color:var(--muted);line-height:1.5;padding:2px 6px 6px}
 .row.lsub{padding-left:30px}
@@ -1487,17 +1489,30 @@ function projectNet(D){
   db.loans.forEach(function(l){debt+=loanRemaining(l,D);});
   return r2(as-debt);
 }
+function shortMoney(v){
+  var a=Math.abs(v),sg=v<0?'-':'',c=cur();
+  if(a>=1e6)return sg+(a/1e6).toFixed(1).replace('.',',').replace(',0','')+' M'+c;
+  if(a>=1e4)return sg+Math.round(a/1e3)+' k'+c;
+  if(a>=1e3)return sg+(a/1e3).toFixed(1).replace('.',',').replace(',0','')+' k'+c;
+  return sg+Math.round(a)+' '+c;
+}
 function patProjection(t,T){
   var yrs=[0,1,2,3,4,5],vals=yrs.map(function(n){return n===0?T.net:projectNet(addMonths(t,12*n));});
-  var W=300,H=84,pad=8,mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),rg=(mx-mn)||1;
-  var X=function(n){return pad+(W-2*pad)*n/5;},Y=function(v){return H-12-(H-24)*(v-mn)/rg;};
-  var d='M'+X(0).toFixed(1)+' '+Y(vals[0]).toFixed(1);
-  for(var k=1;k<yrs.length;k++){var x0=X(k-1),x1=X(k),cx=(x0+x1)/2;d+=' C'+cx.toFixed(1)+' '+Y(vals[k-1]).toFixed(1)+' '+cx.toFixed(1)+' '+Y(vals[k]).toFixed(1)+' '+x1.toFixed(1)+' '+Y(vals[k]).toFixed(1);}
-  var area=d+' L'+X(5).toFixed(1)+' '+H+' L'+X(0).toFixed(1)+' '+H+'Z';
+  var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
+  if(mx-mn<1){mn-=1;mx+=1;}
+  var rg=mx-mn,mid=(mn+mx)/2;
+  var X=function(n){return 100*n/5;},Y=function(v){return 10+80*(1-(v-mn)/rg);};
+  var d='M'+X(0)+' '+Y(vals[0]).toFixed(2);
+  for(var k=1;k<yrs.length;k++)d+=' L'+X(k)+' '+Y(vals[k]).toFixed(2);
+  var area=d+' L100 100 L0 100Z';
   var h='<div class="phead sech"><span>Projection</span><button type="button" class="infob" id="pProjInfo" aria-label="Comment c\'est calculé">ⓘ</button></div><div class="grp pproj">';
-  h+='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".25"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs><path d="'+area+'" fill="url(#pg)"/><path d="'+d+'" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
-  h+='<div class="pdots">';
-  [0,1,3,5].forEach(function(n){h+='<span style="left:'+(X(n)/W*100).toFixed(2)+'%"><i></i>'+(n===0?'Auj.':n+(n>1?' ans':' an'))+'</span>';});
+  h+='<div class="pchart"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>';
+  [mx,mid,mn].forEach(function(v){h+='<line x1="0" x2="100" y1="'+Y(v).toFixed(2)+'" y2="'+Y(v).toFixed(2)+'" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>';});
+  h+='<path d="'+area+'" fill="url(#pg)"/><path d="'+d+'" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+  [mx,mid,mn].forEach(function(v){h+='<span class="pyl" style="top:'+Y(v).toFixed(2)+'%">'+esc(shortMoney(v))+'</span>';});
+  [0,1,3,5].forEach(function(n){h+='<i class="pdot" style="left:'+X(n)+'%;top:'+Y(vals[n]).toFixed(2)+'%"></i>';});
+  h+='</div><div class="pxl">';
+  [0,1,3,5].forEach(function(n){h+='<span style="left:'+X(n)+'%">'+(n===0?'Auj.':n+(n>1?' ans':' an'))+'</span>';});
   h+='</div>';
   [1,3,5].forEach(function(n){
     var D=addMonths(t,12*n),pv=vals[n],dl=r2(pv-T.net),pc=T.net>0?(dl>0?'+':'')+pctTxt(dl/T.net*100)+' %':'';
