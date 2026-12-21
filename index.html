@@ -233,6 +233,13 @@ nav button.on{color:var(--accent);background:var(--accentSoft)}
 .sw i{width:36px;height:36px;border-radius:12px;border:3px solid transparent;cursor:pointer}
 .sw i.on{border-color:var(--text)}
 .note{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45}
+.stitle{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:20px 6px 8px}.stitle:first-child{margin-top:4px}
+.scard{background:var(--card);border-radius:16px;padding:4px 14px 14px;box-shadow:var(--shadow)}
+.scard .btn{margin-top:8px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line,rgba(128,128,128,.18))}
+.srow.col{display:block}
+.scard .srow:last-of-type{border-bottom:0}
+.slab{font-size:15px;color:var(--text)}.slab small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 #dlg{position:fixed;inset:0;background:var(--overlay);display:none;z-index:30;align-items:center;justify-content:center;padding:24px}
 #dlg.show{display:flex}
 #dlg div.box{background:var(--card);border-radius:22px;padding:20px;width:100%;max-width:340px}
@@ -1217,37 +1224,35 @@ function renderRules(){
 function renderSettings(){
   var h='<div class="pad" id="setBox">';
   if(backupDue())h+='<div class="warnbox"><div>💾 <b>Pense à sauvegarder tes données.</b><br>Dernière sauvegarde : '+esc(backupWhen())+'.</div><button class="btn" id="sBackupNow">Sauvegarder maintenant</button></div>';
-  h+='<label style="font-size:13px;color:var(--muted)">Symbole monétaire</label>';
-  h+='<input id="sCur" value="'+esc(cur())+'" maxlength="4" style="width:100%;margin-top:4px;border:0;background:var(--field);color:var(--text);border-radius:14px;padding:13px;font-size:16px;font-family:inherit" aria-label="Symbole monétaire">';
-  var FLD='width:100%;border:0;background:var(--field);color:var(--text);border-radius:14px;padding:13px;font-size:16px;font-family:inherit';
-  h+='<label style="display:block;font-size:13px;color:var(--muted);margin-top:18px">Taille des lignes</label>';
-  h+='<select id="sDensity" style="'+FLD+';margin-top:4px"><option value="compact"'+(db.settings.density==='comfy'?'':' selected')+'>Compacte (plus de lignes à l\'écran)</option><option value="comfy"'+(db.settings.density==='comfy'?' selected':'')+'>Confortable (plus aérée)</option></select>';
-  h+='<label style="display:block;font-size:13px;color:var(--muted);margin-top:18px">Thème</label>';
-  h+='<select id="sTheme" style="'+FLD+';margin-top:4px">'+[['auto','Automatique (comme le téléphone)'],['light','Clair'],['dark','Sombre']].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===(db.settings.theme||'auto')?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';
-  h+='<label style="display:block;font-size:13px;color:var(--muted);margin-top:18px">Couleur de l\'interface</label>';
-  h+='<div id="sColors" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px">'+COLORS.map(function(c){
+  var SF='border:0;background:var(--field);color:var(--text);border-radius:12px;padding:10px 12px;font-size:15px;font-family:inherit;max-width:62%';
+  var row=function(label,ctrl,sub){return '<div class="srow"><div class="slab">'+label+(sub?'<small>'+sub+'</small>':'')+'</div>'+ctrl+'</div>';};
+  var sel=function(id,opts,cur0){return '<select id="'+id+'" style="'+SF+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(cur0)?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';};
+  h+='<div class="stitle">Apparence</div><div class="scard">';
+  h+=row('Thème',sel('sTheme',[['auto','Automatique'],['light','Clair'],['dark','Sombre']],db.settings.theme||'auto'));
+  h+='<div class="srow col"><div class="slab">Couleur</div><div id="sColors" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:10px">'+COLORS.map(function(c){
     var on=(db.settings.color||'violet')===c[0];
-    return '<button type="button" data-color="'+c[0]+'" aria-label="'+c[1]+'" title="'+c[1]+'" style="width:38px;height:38px;border-radius:50%;border:3px solid '+(on?'var(--text)':'transparent')+';background:'+(c[2]||'#5b4de0')+';cursor:pointer;padding:0;box-shadow:inset 0 0 0 2px var(--card)"></button>';
-  }).join('')+'</div>';
-  h+='<label style="display:block;font-size:13px;color:var(--muted);margin-top:18px">Alerte de solde prévu</label>';
-  h+='<select id="sAlertOn" style="'+FLD+';margin-top:4px"><option value="1"'+(alertOn()?' selected':'')+'>Activée</option><option value="0"'+(alertOn()?'':' selected')+'>Désactivée</option></select>';
-  h+='<label style="display:block;font-size:13px;color:var(--muted);margin-top:12px">M\'alerter quand le solde prévu passe sous ('+esc(cur())+')</label>';
-  h+='<input id="sAlertTh" inputmode="decimal" value="'+String(alertTh()).replace('.',',')+'" style="'+FLD+';margin-top:4px">';
-  h+='<button class="btn" id="sSave">Enregistrer</button>';
-  h+='<div class="note" style="margin-top:18px"><b>Astuce.</b> Dans la liste, glisse une opération vers la gauche pour la dupliquer ou la supprimer, vers la droite pour la pointer. Un appui long sélectionne plusieurs opérations pour les pointer, changer leur catégorie ou les supprimer.</div>';
-  h+='<div class="note" style="margin-top:22px"><b>Sauvegarde.</b> Les données restent sur cet appareil, dans ce navigateur. Copie-les régulièrement pour les garder en sécurité ou les transférer.</div>';
-  h+='<div class="note" style="margin-top:8px">Dernière sauvegarde : <b>'+esc(backupWhen())+'</b></div>';
-  h+='<label style="display:block;font-size:13px;color:var(--muted);margin-top:12px">Rappel de sauvegarde</label>';
-  h+='<select id="sBackupEvery" style="'+FLD+';margin-top:4px">'+[['0','Désactivé'],['7','Toutes les semaines'],['15','Tous les 15 jours'],['30','Tous les mois']].map(function(o){return '<option value="'+o[0]+'"'+(+o[0]===backupEvery()?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';
-  h+='<label style="display:block;font-size:13px;color:var(--muted);margin-top:18px">Opérations récurrentes affichées à l\'avance</label>';
-  h+='<select id="sHorizon" style="'+FLD+';margin-top:4px">'+[[1,'1 mois'],[3,'3 mois'],[6,'6 mois'],[12,'12 mois']].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===horizonM()?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';
-  h+='<div class="note" style="margin-top:6px">Détermine jusqu\'où les opérations récurrentes apparaissent dans la liste, et donc jusqu\'où le solde prévu est calculé.</div>';
-  h+='<label style="display:block;font-size:13px;color:var(--muted);margin-top:18px">Rappel de mise à jour des valeurs (patrimoine)</label>';
-  h+='<select id="sValEvery" style="'+FLD+';margin-top:4px">'+[['0','Désactivé'],['3','Tous les 3 mois'],['6','Tous les 6 mois'],['12','Tous les ans']].map(function(o){return '<option value="'+o[0]+'"'+(+o[0]===valEvery()?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';
-  h+='<button class="btn sec" id="sCsv">Exporter en CSV</button>';
+    return '<button type="button" data-color="'+c[0]+'" aria-label="'+c[1]+'" title="'+c[1]+'" style="width:36px;height:36px;border-radius:50%;border:3px solid '+(on?'var(--text)':'transparent')+';background:'+(c[2]||'#5b4de0')+';cursor:pointer;padding:0;box-shadow:inset 0 0 0 2px var(--card)"></button>';
+  }).join('')+'</div></div>';
+  h+=row('Taille des lignes',sel('sDensity',[['compact','Compacte'],['comfy','Confortable']],db.settings.density==='comfy'?'comfy':'compact'));
+  h+=row('Symbole monétaire','<input id="sCur" value="'+esc(cur())+'" maxlength="4" style="'+SF+';width:80px;text-align:center" aria-label="Symbole monétaire">');
+  h+='</div>';
+  h+='<div class="stitle">Budget</div><div class="scard">';
+  h+=row('Récurrentes affichées à l\'avance',sel('sHorizon',[[1,'1 mois'],[3,'3 mois'],[6,'6 mois'],[12,'12 mois']],horizonM()),'Jusqu\'où le solde prévu est calculé');
+  h+=row('Alerte de solde prévu',sel('sAlertOn',[['1','Activée'],['0','Désactivée']],alertOn()?'1':'0'));
+  if(alertOn())h+=row('Alerter sous ('+esc(cur())+')','<input id="sAlertTh" inputmode="decimal" value="'+String(alertTh()).replace('.',',')+'" style="'+SF+';width:110px;text-align:right">');
+  h+='</div>';
+  h+='<div class="stitle">Rappels</div><div class="scard">';
+  h+=row('Sauvegarde',sel('sBackupEvery',[['0','Désactivé'],['7','Chaque semaine'],['15','Tous les 15 jours'],['30','Chaque mois']],backupEvery()));
+  h+=row('Mise à jour du patrimoine',sel('sValEvery',[['0','Désactivé'],['3','Tous les 3 mois'],['6','Tous les 6 mois'],['12','Chaque année']],valEvery()));
+  h+='</div>';
+  h+='<div class="stitle">Mes données</div><div class="scard">';
+  h+='<div class="note" style="margin:0 0 4px">Les données restent sur cet appareil, dans ce navigateur. Sauvegarde-les régulièrement pour les garder en sécurité ou les transférer. Dernière sauvegarde : <b>'+esc(backupWhen())+'</b>.</div>';
   h+='<button class="btn sec" id="sExp">Afficher la sauvegarde</button>';
   h+='<button class="btn sec" id="sImp">Restaurer une sauvegarde</button>';
-  h+='<button class="btn del" id="sReset">Tout effacer</button>';
+  h+='<button class="btn sec" id="sCsv">Exporter en CSV</button>';
+  h+='</div>';
+  h+='<div class="note" style="margin:16px 4px 0"><b>Astuce.</b> Dans la liste, glisse une opération vers la gauche pour la dupliquer ou la supprimer, vers la droite pour la pointer. Un appui long sélectionne plusieurs opérations pour les pointer, changer leur catégorie ou les supprimer.</div>';
+  h+='<button class="btn del" id="sReset" style="margin-top:22px">Tout effacer</button>';
   h+='<button class="btn sec" id="sShare">📤 Partager Zavio</button>';
   h+='</div>';
   $('content').innerHTML=h;
@@ -1680,6 +1685,20 @@ $('alertBar').onclick=function(e){
   goToDay(this.getAttribute('data-day'));
 };
 $('content').addEventListener('change',function(e){
+  if(e.target.id==='sCur'){db.settings.cur=e.target.value.trim()||'€';save();render(true);toast('Symbole modifié');return;}
+  if(e.target.id==='sAlertOn'){db.settings.alertOn=e.target.value==='1';dismissed={};save();render(true);return;}
+  if(e.target.id==='sAlertTh'){var th0=parseAmount(e.target.value);db.settings.alertBelow=th0===null?0:th0;dismissed={};save();render(true);toast('Seuil enregistré');return;}
+  if(e.target.id==='sHorizon'){
+    var hz=parseInt(e.target.value,10)||12;
+    if(hz!==horizonM()){
+      db.settings.horizon=hz;
+      var Hd=addMonths(todayStr(),hz);
+      db.txs=db.txs.filter(function(x){return !(x.ruleId&&!x.checked&&x.date>Hd);});
+      db.rules.forEach(function(r){r.nextIndex=Math.min(r.nextIndex,firstIndexFrom(r,addDays(Hd,1)));});
+      ensureAll();dismissed={};save();render(true);toast('Affichage des récurrentes modifié');
+    }
+    return;
+  }
   if(e.target.id==='sDensity'){db.settings.density=e.target.value;save();applyDensity();toast('Taille des lignes modifiée');}
   if(e.target.id==='sTheme'){db.settings.theme=e.target.value;save();applyTheme();toast('Thème modifié');}
   if(e.target.id==='sValEvery'){db.settings.valEvery=+e.target.value;save();render(true);toast('Rappel modifié');}
@@ -1733,21 +1752,7 @@ $('content').onclick=function(e){
   var b=e.target.closest('button');if(!b)return;
   if(b.id==='pQuick'||b.id==='pQuick2'){quickSheet();return;}
   if(b.hasAttribute('data-color')){db.settings.color=b.getAttribute('data-color');save();applyTheme();render(true);toast('Couleur modifiée');return;}
-  if(b.id==='sSave'){
-    db.settings.cur=$('sCur').value.trim()||'€';
-    db.settings.alertOn=$('sAlertOn').value==='1';
-    var hz=parseInt($('sHorizon').value,10)||12;
-    if(hz!==horizonM()){
-      db.settings.horizon=hz;
-      var Hd=addMonths(todayStr(),hz);
-      db.txs=db.txs.filter(function(x){return !(x.ruleId&&!x.checked&&x.date>Hd);});
-      db.rules.forEach(function(r){r.nextIndex=Math.min(r.nextIndex,firstIndexFrom(r,addDays(Hd,1)));});
-      ensureAll();
-    }
-    var th=parseAmount($('sAlertTh').value);db.settings.alertBelow=th===null?0:th;
-    dismissed={};
-    save();toast('Réglages enregistrés');render();
-  }else if(b.id==='sCsv'){
+  if(b.id==='sCsv'){
     var csv=buildCsv();
     var canShare=false;
     try{canShare=!!(navigator.canShare&&navigator.share&&navigator.canShare({files:[new File(['x'],'a.csv',{type:'text/csv'})]}));}catch(er){}
