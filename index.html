@@ -426,8 +426,9 @@ function ruleRemaining(r){
   return r.count-passed;
 }
 function firstIndexFrom(r,date){var n=0;while(n<5000&&occ(r,n)<date)n++;return n;}
+function horizonM(){var h=+(db.settings&&db.settings.horizon);return h===1||h===3||h===6||h===12?h:12;}
 function generate(r,skip){
-  var horizon=addMonths(todayStr(),12),guard=0;
+  var horizon=addMonths(todayStr(),horizonM()),guard=0;
   var lim=r.count?firstValidIndex(r)+r.count:Infinity;
   while(guard++<5000){
     if(r.nextIndex>=lim)break;
@@ -1238,6 +1239,9 @@ function renderSettings(){
   h+='<div class="note" style="margin-top:8px">Dernière sauvegarde : <b>'+esc(backupWhen())+'</b></div>';
   h+='<label style="display:block;font-size:13px;color:var(--muted);margin-top:12px">Rappel de sauvegarde</label>';
   h+='<select id="sBackupEvery" style="'+FLD+';margin-top:4px">'+[['0','Désactivé'],['7','Toutes les semaines'],['15','Tous les 15 jours'],['30','Tous les mois']].map(function(o){return '<option value="'+o[0]+'"'+(+o[0]===backupEvery()?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';
+  h+='<label style="display:block;font-size:13px;color:var(--muted);margin-top:18px">Opérations récurrentes affichées à l\'avance</label>';
+  h+='<select id="sHorizon" style="'+FLD+';margin-top:4px">'+[[1,'1 mois'],[3,'3 mois'],[6,'6 mois'],[12,'12 mois']].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===horizonM()?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';
+  h+='<div class="note" style="margin-top:6px">Détermine jusqu\'où les opérations récurrentes apparaissent dans la liste, et donc jusqu\'où le solde prévu est calculé.</div>';
   h+='<label style="display:block;font-size:13px;color:var(--muted);margin-top:18px">Rappel de mise à jour des valeurs (patrimoine)</label>';
   h+='<select id="sValEvery" style="'+FLD+';margin-top:4px">'+[['0','Désactivé'],['3','Tous les 3 mois'],['6','Tous les 6 mois'],['12','Tous les ans']].map(function(o){return '<option value="'+o[0]+'"'+(+o[0]===valEvery()?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';
   h+='<button class="btn sec" id="sCsv">Exporter en CSV</button>';
@@ -1732,6 +1736,14 @@ $('content').onclick=function(e){
   if(b.id==='sSave'){
     db.settings.cur=$('sCur').value.trim()||'€';
     db.settings.alertOn=$('sAlertOn').value==='1';
+    var hz=parseInt($('sHorizon').value,10)||12;
+    if(hz!==horizonM()){
+      db.settings.horizon=hz;
+      var Hd=addMonths(todayStr(),hz);
+      db.txs=db.txs.filter(function(x){return !(x.ruleId&&!x.checked&&x.date>Hd);});
+      db.rules.forEach(function(r){r.nextIndex=Math.min(r.nextIndex,firstIndexFrom(r,addDays(Hd,1)));});
+      ensureAll();
+    }
     var th=parseAmount($('sAlertTh').value);db.settings.alertBelow=th===null?0:th;
     dismissed={};
     save();toast('Réglages enregistrés');render();
