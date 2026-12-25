@@ -1802,7 +1802,7 @@ $('content').onclick=function(e){
       navigator.share({files:[new File(['\ufeff'+csv],'zavio.csv',{type:'text/csv'})],title:'Zavio'}).catch(function(){toast('Partage impossible, utilise Copier');});
     };
   }else if(b.id==='sShare'){
-    var SHARE_URL='https://zaviomoney.com',SHARE_TXT='Zavio : une appli simple pour suivre ton budget et ton patrimoine.';
+    var SHARE_URL=/Android/i.test(navigator.userAgent||'')?'https://play.google.com/store/apps/details?id=com.zaviomoney.ap':'https://zaviomoney.com',SHARE_TXT='Zavio : une appli simple pour suivre ton budget et ton patrimoine.';
     var cp=function(){
       try{navigator.clipboard.writeText(SHARE_URL).then(function(){toast('Lien copié');},function(){toast(SHARE_URL);});}
       catch(e){toast(SHARE_URL);}
