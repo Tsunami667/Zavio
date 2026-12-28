@@ -1799,7 +1799,7 @@ $('content').addEventListener('change',function(e){
 });
 $('hTitle').onclick=function(){if(view.tab==='ops'&&!sel)accSheet();};
 $('btnAll').onclick=function(){sel={};lastShown.forEach(function(id){sel[id]=true;});render(true);};
-$('nav').onclick=function(e){var b=e.target.closest('button');if(!b)return;view.tab=b.getAttribute('data-tab');render();};
+$('nav').onclick=function(e){var b=e.target.closest('button');if(!b)return;view.tab=b.getAttribute('data-tab');render();if(view.tab!=='ops')$('content').scrollTop=0;};
 $('btnToday').onclick=function(){if(sel){exitSel();return;}if(view.q||view.cat){view.q='';view.cat='';$('q').value='';render();}else scrollToToday();};
 $('btnAdd').onclick=function(){
   if(view.tab==='cats')catSheet(null);
