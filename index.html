@@ -1211,7 +1211,7 @@ function ruleMonthlyRate(r){var k=r.interval||1;
   if(r.freq==='w')return 52/12/k;
   if(r.freq==='y')return 1/(12*k);
   return 1/k;}
-function ruleActiveNow(r,t){var e=ruleEndDate(r);return r.start<=t&&(!e||e>=t);}
+function ruleActiveNow(r,t){var e=ruleEndDate(r);return !e||e>=t;}
 function ruleSumBetween(r,from,to){
   var tot=0,lim=r.count?firstValidIndex(r)+r.count:Infinity;
   for(var n=firstValidIndex(r),g=0;g++<5000&&n<lim;n++){
@@ -1248,7 +1248,7 @@ function recSumHtml(){
 function recInfoSheet(){
   var S=recSummary(),cid=curAcc().id;
   var per={lisse:'par mois, en ramenant chaque opération à un montant mensuel (un prélèvement annuel est divisé par 12, un trimestriel par 3)',month:'ce qui tombe réellement ce mois-ci',year:'ce qui tombe réellement du '+shortDate(S.from)+' au '+shortDate(S.to)+', en tenant compte des fins de récurrence'}[S.mode];
-  var h='<h2>Reste à vivre</h2><div class="note" style="margin-top:0">Calculé '+per+'.</div>';
+  var h='<h2>Reste à vivre</h2><div class="note" style="margin-top:0">Calculé '+per+'.'+(S.mode==='lisse'?' Les récurrences qui commencent plus tard sont comptées, tant qu\'elles ne sont pas terminées.':'')+'</div>';
   h+='<div class="hist"><span>Revenus récurrents</span><b style="color:var(--pos)">+ '+esc(money(S.inc))+'</b></div>';
   h+='<div class="hist"><span>Charges récurrentes</span><b style="color:var(--danger)">− '+esc(money(S.exp))+'</b></div>';
   h+='<div class="hist"><span><b>Reste à vivre</b></span><b>'+esc(money(S.rest))+'</b></div>';
