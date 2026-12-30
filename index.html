@@ -270,6 +270,67 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 .dwrap input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;height:50px;background:transparent!important;text-align:left;box-sizing:border-box;margin:0}
 .dwrap input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 .dwrap input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
+
+/* ===== Version PC : grand écran + souris uniquement (aucun effet sur mobile / tablette tactile) ===== */
+.pcOnly,#pcSide,#ctxMenu,.pccat,.fabt,#selInfo,#selDup{display:none}
+@media (min-width:800px) and (hover:hover) and (pointer:fine){
+  #app{max-width:none;margin:0;display:grid;grid-template-columns:210px minmax(0,1fr) 290px;grid-template-rows:auto auto auto auto 1fr;grid-template-areas:"nav hdr side" "nav tool side" "nav alert side" "nav selb side" "nav cont side";position:relative}
+  #app[data-tab]:not([data-tab="ops"]){grid-template-columns:210px minmax(0,1fr);grid-template-areas:"nav hdr" "nav tool" "nav alert" "nav selb" "nav cont"}
+  #app[data-tab]:not([data-tab="ops"]) #content{max-width:900px;width:100%;justify-self:center}
+  #hdr{grid-area:hdr;padding:22px 28px 10px;padding-right:230px}
+  #hdr h1,header.hero h1{font-size:22px;font-weight:800;color:var(--text);letter-spacing:-.01em}
+  header .sub,header.hero .sub{display:none}
+  #toolbar{grid-area:tool;padding:6px 28px 12px;max-width:760px}
+  #alertBar{grid-area:alert;margin:0 28px 8px}
+  #selBar{grid-area:selb;margin:0 28px 10px;align-items:center;border-radius:16px;padding:8px 12px}
+  #selBar button{flex:none;padding:9px 14px;border-radius:12px;font-size:13px}
+  #selInfo{display:block;font-weight:800;font-size:14px;margin-right:auto;padding-left:6px}
+  #selDup{display:block}
+  #content{grid-area:cont;padding:4px 28px 40px}
+  nav{grid-area:nav;flex-direction:column;margin:0;border-radius:0;box-shadow:none;border:0;border-right:1px solid var(--line);background:var(--bg);padding:74px 14px 14px;gap:6px;justify-content:flex-start;position:relative}
+  nav::before{content:"Zavio";position:absolute;top:22px;left:26px;font-weight:800;font-size:20px;color:var(--accent)}
+  nav button{flex:none;flex-direction:row;gap:14px;font-size:15px;padding:11px 14px;border-radius:14px;justify-content:flex-start}
+  nav button:hover{background:var(--accentSoft)}
+  nav .dot{top:10px;left:34px}
+  .fab{position:absolute;top:22px;right:318px;bottom:auto;width:auto;height:auto;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:800;gap:8px;z-index:3}
+  .fabt{display:inline}
+  #btnToday{position:absolute;top:22px;right:520px;margin:0;padding:9px 14px}
+  #btnAll{position:absolute;top:22px;right:600px;margin:0}
+  #app.pcsel #btnToday{right:318px}
+  #app.pcsel #btnAll{right:400px}
+  #pcSide{grid-area:side;display:none;flex-direction:column;gap:14px;padding:22px 20px;border-left:1px solid var(--line)}
+  #app[data-tab="ops"] #pcSide{display:flex}
+  .pcCard{border-radius:16px;padding:16px;background:var(--card);box-shadow:var(--shadow)}
+  .pcCard .l{color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .pcCard .v{font-size:30px;font-weight:800;margin:4px 0;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .pcCard .n{color:var(--muted);font-size:12px;line-height:1.35}
+  .pcCard.ptd{background:transparent;border:1.5px dashed var(--pos);box-shadow:none}
+  .pcCard.ptd .l,.pcCard.ptd .v{color:var(--pos)}
+  .pcCard.ptd .l::before{content:"✓ "}
+  .pcCard .v.neg{color:var(--danger)}
+  .row.tx .rc{padding:7px 18px;gap:12px;cursor:default}
+  .row.tx .mid{flex:none;width:280px}
+  .row.tx .mid .s:empty{display:none}
+  .pccat{display:block;flex:1;min-width:0;padding-left:150px;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row.tx .right{gap:14px}
+  .row.tx .amt{min-width:110px;text-align:right}
+  .row.tx .chk{cursor:pointer}
+  .row.tx .acts{display:none;position:absolute;top:50%;bottom:auto;left:380px;right:auto;transform:translateY(-50%);gap:8px;z-index:2}
+  .row.tx:hover .acts{display:flex}
+  .selmode .row.tx .acts{display:none!important}
+  .acts button{width:auto;background:var(--field)!important;color:var(--text)!important;border-radius:10px;padding:7px 12px;font-size:13px}
+  .acts .a-del{color:var(--danger)!important}
+  .row.tx:hover .rc{background:var(--accentSoft)}
+  .row.tx .rc.selected{box-shadow:inset 3px 0 0 var(--accent),inset 0 0 0 100px var(--accentSoft)}
+  .selc{display:none!important}
+  .selmode .chk{display:flex}
+  #ctxMenu{position:fixed;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:230px;box-shadow:0 10px 30px rgba(0,0,0,.35);flex-direction:column}
+  #ctxMenu.show{display:flex}
+  #ctxMenu button{border:0;background:none;color:var(--text);text-align:left;font-family:inherit;font-weight:600;font-size:14px;padding:9px 12px;border-radius:8px;cursor:pointer}
+  #ctxMenu button:hover{background:var(--accentSoft)}
+  #ctxMenu .danger{color:var(--danger)}
+  .row.tx{user-select:none}
+}
 </style>
 </head>
 <body>
@@ -286,12 +347,14 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
   <div id="alertBar"><span id="alertTxt"></span><button id="alertX" aria-label="Masquer">✕</button></div>
   <div id="content"></div>
   <nav id="nav"></nav>
-  <div id="selBar"><button id="selCheck">Pointer</button><button id="selCat">Catégorie</button><button id="selDel" class="danger">Supprimer</button></div>
-  <button class="fab" id="btnAdd" aria-label="Ajouter"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <div id="selBar"><span id="selInfo"></span><button id="selCheck">Pointer</button><button id="selCat">Catégorie</button><button id="selDup">Dupliquer</button><button id="selDel" class="danger">Supprimer</button></div>
+  <aside id="pcSide"></aside>
+  <button class="fab" id="btnAdd" aria-label="Ajouter"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="fabt">Nouvelle opération</span></button>
 </div>
 <div id="sheetWrap"><div id="sheet"></div></div>
 <div id="pickWrap"><div id="pick"></div></div>
 <div id="dlg"><div class="box" id="dlgBox"></div></div>
+<div id="ctxMenu"></div>
 <div id="toast"></div>
 
 <script>
@@ -447,9 +510,12 @@ function ruleRemaining(r){
   return r.count-passed;
 }
 function firstIndexFrom(r,date){var n=0;while(n<5000&&occ(r,n)<date)n++;return n;}
-function horizonM(){var h=+(db.settings&&db.settings.horizon);return h===1||h===3||h===6||h===12?h:12;}
+function isPC(){try{return window.matchMedia('(min-width:800px) and (hover:hover) and (pointer:fine)').matches;}catch(e){return false;}}
+function horizonKey(){var h=db.settings&&db.settings.horizon;if(h==='eom'&&isPC())return 'eom';h=+h;return h===1||h===3||h===6||h===12?h:12;}
+function horizonM(){var k=horizonKey();return k==='eom'?1:k;}
+function horizonEnd(){var t=todayStr();if(horizonKey()==='eom')return addDays(addMonths(t.slice(0,8)+'01',1),-1);return addMonths(t,horizonM());}
 function generate(r,skip){
-  var horizon=addMonths(todayStr(),horizonM()),guard=0;
+  var horizon=horizonEnd(),guard=0;
   var lim=r.count?firstValidIndex(r)+r.count:Infinity;
   while(guard++<5000){
     if(r.nextIndex>=lim)break;
@@ -1163,6 +1229,7 @@ function renderList(keepScroll){
     (byDay[d]||[]).forEach(function(x){
       h+='<div class="row tx'+(x.est?' isest':'')+'" data-id="'+x.id+'"><div class="actl">✓ Pointer</div><div class="acts"><button class="a-dup" data-act="dup">Dupliquer</button><button class="a-del" data-act="del">Supprimer</button></div><div class="rc'+(sel&&sel[x.id]?' selected':'')+'"><span class="selc'+(sel&&sel[x.id]?' on':'')+'"></span>'+(x.transferId?trIcon():iconHtml(x.catId))+
         '<div class="mid"><div class="t">'+esc(txTitle(x))+(x.ruleId?'<span class="rec">🔁</span>':'')+'</div><div class="s">'+esc(x.note||'')+'</div></div>'+
+        '<div class="pccat">'+esc(x.transferId?'Virement':((catById(x.catId)||{}).name||''))+'</div>'+
         '<div class="right"><div class="amt '+(x.amount>0?'pos':'')+'">'+(x.est?'~ ':'')+fmt(x.amount)+'</div><span class="chk '+(x.checked?'on':'')+'" data-chk="'+x.id+'"></span></div></div></div>';
     });
     h+='</section>';
@@ -1304,7 +1371,7 @@ function renderSettings(){
   h+=row('Symbole monétaire','<input id="sCur" value="'+esc(cur())+'" maxlength="4" style="'+SF+';width:80px;text-align:center" aria-label="Symbole monétaire">');
   h+='</div>';
   h+='<div class="stitle">Budget</div><div class="scard">';
-  h+=row('Récurrentes affichées à l\'avance',sel('sHorizon',[[1,'1 mois'],[3,'3 mois'],[6,'6 mois'],[12,'12 mois']],horizonM()),'Jusqu\'où le solde prévu est calculé');
+  h+=row('Récurrentes affichées à l\'avance',sel('sHorizon',(isPC()?[['eom','Fin du mois en cours']]:[]).concat([[1,'1 mois'],[3,'3 mois'],[6,'6 mois'],[12,'12 mois']]),horizonKey()),'Jusqu\'où le solde prévu est calculé');
   h+=row('Alerte de solde prévu',sel('sAlertOn',[['1','Activée'],['0','Désactivée']],alertOn()?'1':'0'));
   if(alertOn())h+=row('Alerter sous ('+esc(cur())+')','<input id="sAlertTh" inputmode="decimal" value="'+String(alertTh()).replace('.',',')+'" style="'+SF+';width:110px;text-align:right">');
   h+='</div>';
@@ -1344,9 +1411,24 @@ function renderHeader(){
     $('hdr').classList.remove('hero');
     $('btnToday').textContent='Annuler';$('btnAll').style.display='';
     var tx0=ids0.map(txById).filter(Boolean);
+    $('selInfo').textContent=ids0.length+' sélectionnée'+(ids0.length>1?'s':'')+' · total '+money(tx0.reduce(function(a,t){return r2(a+t.amount);},0));
     $('selCheck').textContent=(tx0.length&&tx0.every(function(t){return t.checked;}))?'Dépointer':'Pointer';
   }else{$('btnToday').textContent="Aujourd'hui";$('btnAll').style.display='none';}
+  $('app').classList.toggle('pcsel',!!sel);
+  renderSide();
   renderAlert();
+}
+function pointedInfo(){
+  var a=curAcc(),s=+a.initial||0,last=null;
+  db.txs.forEach(function(t){if(t.accId===a.id&&t.checked){s+=t.amount;if(!last||t.date>=last.date)last=t;}});
+  return {sum:r2(s),last:last};
+}
+function renderSide(){
+  var ap=$('app'),el=$('pcSide');if(ap)ap.setAttribute('data-tab',view.tab);
+  if(!el||view.tab!=='ops'||!isPC()){if(el)el.innerHTML='';return;}
+  var t=todayStr(),b=accBalance(curAcc(),t),pi=pointedInfo();
+  el.innerHTML='<div class="pcCard"><div class="l">Solde du jour</div><div class="v'+(b<0?' neg':'')+'">'+esc(money(b))+'</div><div class="n">'+esc(dayLabel(t))+'</div></div>'+
+    '<div class="pcCard ptd"><div class="l">Solde pointé</div><div class="v'+(pi.sum<0?' neg':'')+'">'+esc(money(pi.sum))+'</div><div class="n">'+(pi.last?'Dernière opération pointée : '+esc(txTitle(pi.last))+', '+esc(dayLabel(pi.last.date)):'Aucune opération pointée')+'</div></div>';
 }
 function renderToolbar(){
   var h='<option value="">Toutes catégories</option><option value="__none">Sans catégorie</option><option value="__tr">Virements</option>';
@@ -1782,10 +1864,10 @@ $('content').addEventListener('change',function(e){
   if(e.target.id==='sAlertOn'){db.settings.alertOn=e.target.value==='1';dismissed={};save();render(true);return;}
   if(e.target.id==='sAlertTh'){var th0=parseAmount(e.target.value);db.settings.alertBelow=th0===null?0:th0;dismissed={};save();render(true);toast('Seuil enregistré');return;}
   if(e.target.id==='sHorizon'){
-    var hz=parseInt(e.target.value,10)||12;
-    if(hz!==horizonM()){
+    var hz=e.target.value==='eom'?'eom':(parseInt(e.target.value,10)||12);
+    if(hz!==horizonKey()){
       db.settings.horizon=hz;
-      var Hd=addMonths(todayStr(),hz);
+      var Hd=horizonEnd();
       db.txs=db.txs.filter(function(x){return !(x.ruleId&&!x.checked&&x.date>Hd);});
       db.rules.forEach(function(r){r.nextIndex=Math.min(r.nextIndex,firstIndexFrom(r,addDays(Hd,1)));});
       ensureAll();dismissed={};save();render(true);toast('Affichage des récurrentes modifié');
@@ -1811,6 +1893,7 @@ $('q').oninput=function(){view.q=this.value.trim();renderList();};
 $('catFilter').onchange=function(){view.cat=this.value;renderList();};
 $('content').onclick=function(e){
   if(Date.now()<noClickUntil)return;
+  if(isPC()&&view.tab==='ops'&&(e.ctrlKey||e.metaKey)){var cr=e.target.closest('.row.tx');if(cr){var cid=cr.getAttribute('data-id');if(sel)toggleSel(cid);else enterSel(cid);return;}}
   if(sel){var rw=e.target.closest('.row.tx');if(rw)toggleSel(rw.getAttribute('data-id'));return;}
   var tg=e.target.closest('[data-toggle]');
   if(tg){toggleCat(tg.getAttribute('data-toggle'));return;}
@@ -1900,6 +1983,7 @@ function closeOpenRows(except){
 }
 $('content').addEventListener('pointerdown',function(e){
   var row=e.target.closest('.row.tx');
+  if(isPC())return;
   closeOpenRows(row);
   if(sel)return;
   if(!row||e.target.closest('.acts')||e.target.closest('.chk'))return;
@@ -1914,7 +1998,45 @@ document.addEventListener('pointermove',function(e){
 });
 document.addEventListener('pointerup',function(){clearTimeout(lpTimer);});
 document.addEventListener('pointercancel',function(){clearTimeout(lpTimer);});
-$('content').addEventListener('contextmenu',function(e){if(e.target.closest('.row.tx'))e.preventDefault();});
+$('content').addEventListener('contextmenu',function(e){
+  var rw=e.target.closest('.row.tx');
+  if(!rw)return;
+  e.preventDefault();
+  if(!isPC())return;
+  var id=rw.getAttribute('data-id');
+  if(!sel||!sel[id]){sel={};sel[id]=true;render(true);}
+  showCtx(e.clientX,e.clientY);
+});
+function hideCtx(){$('ctxMenu').className='';}
+function showCtx(x,y){
+  var n=selIds().length,tx=selIds().map(txById).filter(Boolean),all=tx.length&&tx.every(function(t){return t.checked;});
+  var m=$('ctxMenu');
+  m.innerHTML='<button data-c="chk">'+(all?'✓ Dépointer':'✓ Pointer')+(n>1?' la sélection ('+n+')':'')+'</button><button data-c="cat">Changer la catégorie…</button><button data-c="dup">Dupliquer</button><button data-c="del" class="danger">Supprimer</button>'+(n>1?'<button data-c="none">Tout désélectionner</button>':'');
+  m.className='show';
+  m.style.left=Math.min(x,window.innerWidth-250)+'px';m.style.top=Math.min(y,window.innerHeight-m.offsetHeight-10)+'px';
+}
+$('ctxMenu').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var c=b.getAttribute('data-c');hideCtx();
+  if(c==='chk')$('selCheck').onclick();else if(c==='cat')$('selCat').onclick();else if(c==='dup')dupSel();else if(c==='del')$('selDel').onclick();else exitSel();
+});
+document.addEventListener('mousedown',function(e){if(!e.target.closest('#ctxMenu'))hideCtx();});
+window.addEventListener('blur',hideCtx);
+function dupSel(){
+  var txs=selIds().map(txById).filter(Boolean);if(!txs.length)return;
+  if(txs.length===1){var t0=txs[0];sel=null;render(true);formSheet('tx',null,t0);return;}
+  var added=[];
+  txs.forEach(function(t){
+    if(t.transferId)return;
+    var c={};for(var k in t)c[k]=t[k];c.id=uid();c.checked=false;delete c.ruleId;added.push(c);
+  });
+  added.forEach(function(c){db.txs.push(c);});
+  sel=null;save();render(true);
+  undoToast(added.length+' opération'+(added.length>1?'s':'')+' dupliquée'+(added.length>1?'s':''),function(){db.txs=db.txs.filter(function(t){return added.indexOf(t)<0;});save();render(true);});
+}
+$('selDup').onclick=dupSel;
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){hideCtx();if(sel&&isPC())exitSel();}});
+try{var pcMQ=window.matchMedia('(min-width:800px) and (hover:hover) and (pointer:fine)');(pcMQ.addEventListener?pcMQ.addEventListener('change',function(){render(true);}):0);}catch(er){}
 function selIds(){return Object.keys(sel||{});}
 function enterSel(id){
   closeOpenRows();sel={};sel[id]=true;render(true);
