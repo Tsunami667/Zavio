@@ -124,6 +124,7 @@ nav button{position:relative}
 .row.tx.isest .mid .t,.row.tx.isest .amt{font-style:italic}
 .row.tx.isest .amt{opacity:.85}
 #sheet .chkrow{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:15px;color:var(--text);font-weight:600}
+#sheet .chkline{display:flex;gap:22px;flex-wrap:wrap}
 #sheet .chkrow input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
 .chev{border:0;background:none;color:var(--muted);font-size:18px;width:40px;height:40px;border-radius:12px;cursor:pointer;flex:none;font-family:inherit}
 .chev:active{background:var(--accentSoft)}
@@ -754,7 +755,11 @@ function formSheet(mode,item,tpl){
   h+='<div id="trBox" style="display:'+(kindNow==='tr'?'block':'none')+'"><label style="margin-top:0">Du compte</label><select id="fFrom">'+accOptions(fromId)+'</select><label>Vers le compte</label><select id="fTo">'+accOptions(toId)+'</select></div>';
   h+='<label>Montant ('+esc(cur())+')</label><div class="amtrow"><div id="segWrap" style="display:'+(kindNow==='op'?'block':'none')+'"><div class="seg mini" id="seg"><button data-s="-1" class="exp '+(sign<0?'on':'')+'" aria-label="Dépense">−</button><button data-s="1" class="inc '+(sign>0?'on':'')+'" aria-label="Revenu">+</button></div></div><div class="amtcol"><input id="fAmt" inputmode="decimal" placeholder="0,00" autocomplete="off" value="'+(amt===''?'':String(amt).replace('.',','))+'"><div class="calcrow"><button type="button" data-op="+">+</button><button type="button" data-op="−">−</button><button type="button" data-op="×">×</button><button type="button" data-op="÷">÷</button><button type="button" data-op="=">=</button></div></div></div>';
   h+='<div class="note" id="calcPrev" style="margin-top:4px;min-height:1.2em"></div>';
-  h+='<label class="chkrow"><input type="checkbox" id="fEst"'+(est0?' checked':'')+'> Montant estimé (affiché avec « ~ »)</label>';
+  if(isNew&&!isRule){
+    h+='<div class="chkline"><label class="chkrow"><input type="checkbox" id="fEst"'+(est0?' checked':'')+'> Montant estimé (~)</label><label class="chkrow"><input type="checkbox" id="fPt"> Pointée</label></div>';
+  }else{
+    h+='<label class="chkrow"><input type="checkbox" id="fEst"'+(est0?' checked':'')+'> Montant estimé (affiché avec « ~ »)</label>';
+  }
   h+='<label>Description (facultatif)</label><input id="fNote" value="'+esc(note)+'">';
   var dateBlk='<label>'+(isRule?'Première échéance':'Date')+'</label><input type="date" id="fDate" value="'+date+'">';
   if(isRule||isNew){
@@ -837,6 +842,8 @@ function formSheet(mode,item,tpl){
     var d=$('fDate').value;if(!d){toast('Choisis une date');return;}
     var nt=$('fNote').value.trim();
     var est=$('fEst').checked;
+    var pt=!!($('fPt')&&$('fPt').checked);
+    function markFirst(rid){var m=null;db.txs.forEach(function(t){if(t.ruleId===rid&&(!m||t.date<m.date))m=t;});if(m){m.checked=true;if(m.transferId)db.txs.forEach(function(t){if(t.transferId===m.transferId)t.checked=true;});}}
 
     /* ----- virement entre comptes ----- */
     if(kindNow==='tr'){
@@ -848,11 +855,11 @@ function formSheet(mode,item,tpl){
         if(fq0){
           var iv0=Math.max(1,parseInt($('fInt').value,10)||1);
           var r0={id:uid(),title:'Virement',note:nt,amount:-a,catId:'',freq:fq0,interval:iv0,start:d,end:$('fEnd').value||'',nextIndex:0,accId:from,toAccId:to,pattern:readRep().pattern,wk:readRep().wk,count:readRep().count,est:est};
-          db.rules.push(r0);generate(r0);
+          db.rules.push(r0);generate(r0);if(pt)markFirst(r0.id);
         }else{
           var tid=uid();
-          db.txs.push({id:uid(),date:d,title:'Virement',note:nt,amount:-a,catId:'',checked:false,ruleId:'',accId:from,transferId:tid,peerAcc:to,est:est});
-          db.txs.push({id:uid(),date:d,title:'Virement',note:nt,amount:a,catId:'',checked:false,ruleId:'',accId:to,transferId:tid,peerAcc:from,est:est});
+          db.txs.push({id:uid(),date:d,title:'Virement',note:nt,amount:-a,catId:'',checked:pt,ruleId:'',accId:from,transferId:tid,peerAcc:to,est:est});
+          db.txs.push({id:uid(),date:d,title:'Virement',note:nt,amount:a,catId:'',checked:pt,ruleId:'',accId:to,transferId:tid,peerAcc:from,est:est});
         }
         finish();return;
       }
@@ -877,9 +884,9 @@ function formSheet(mode,item,tpl){
       if(fq){
         var iv=Math.max(1,parseInt($('fInt').value,10)||1);
         var r={id:uid(),title:f.title,note:f.note,amount:f.amount,catId:f.catId,freq:fq,interval:iv,start:d,end:$('fEnd').value||'',nextIndex:0,accId:curAcc().id,pattern:readRep().pattern,wk:readRep().wk,count:readRep().count,est:est};
-        db.rules.push(r);generate(r);
+        db.rules.push(r);generate(r);if(pt)markFirst(r.id);
       }else{
-        db.txs.push({id:uid(),date:d,title:f.title,note:f.note,amount:f.amount,catId:f.catId,checked:false,ruleId:'',accId:curAcc().id,est:est});
+        db.txs.push({id:uid(),date:d,title:f.title,note:f.note,amount:f.amount,catId:f.catId,checked:pt,ruleId:'',accId:curAcc().id,est:est});
       }
       finish();return;
     }
